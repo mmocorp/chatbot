@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ultimate AI Chatbot — All Features</title>
+<style>
+  :root{
+    --bg1:#e6eefc; --bg2:#ffffff; --card:#fff; --text:#111;
+    --primary:#0b63d6; --accent:#0f9d58;
+  }
+  body{margin:0;font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;transition:background .3s,color .3s}
+  body.dark{--bg1:#071218;--bg2:#0d1114;--card:#081017;--text:#e6eef6}
+  .app{width:960px;max-width:98vw;height:86vh;background:var(--card);border-radius:12px;box-shadow:0 18px 60px rgba(10,30,60,.12);display:flex;flex-direction:column;overflow:hidden;transition:background .25s}
+  header{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(0,0,0,0.06)}
+  body.dark header{border-color:rgba(255,255,255,0.04)}
+  header h1{margin:0;font-size:1.05rem}
+  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  main{display:flex;flex:1;gap:14px;padding:14px;overflow:hidden}
+  #chat-wrap{flex:1;display:flex;flex-direction:column;gap:10px}
+  #chat{flex:1;padding:14px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);overflow:auto;background:linear-gradient(180deg, rgba(0,0,0,0.00), rgba(0,0,0,0.00));transition:border .2s}
+  body.dark #chat{border-color:rgba(255,255,255,0.04)}
+  .msg{max-width:78%;padding:10px 14px;border-radius:14px;margin:8px 0;word-break:break-word;position:relative;animation:slideIn .25s ease}
+  .msg.user{margin-left:auto;background:var(--primary);color:#fff;border-bottom-right-radius:6px}
+  .msg.bot{margin-right:auto;background:var(--accent);color:#fff;border-bottom-left-radius:6px}
+  .msg .meta{font-size:.8rem;opacity:.9;margin-top:6px;display:flex;gap:6px;align-items:center}
+  .msg-controls{position:absolute;top:6px;right:8px;display:flex;gap:6px}
+  .msg-controls button{background:transparent;border:none;color:rgba(255,255,255,0.9);cursor:pointer;font-size:14px;padding:4px;border-radius:6px}
+  .msg-controls button.small{font-size:12px;padding:6px;border-radius:8px;background:rgba(255,255,255,0.06);color:inherit}
+  .controls{display:flex;gap:8px;align-items:center;padding:12px;border-top:1px solid rgba(0,0,0,0.06);flex-wrap:wrap}
+  body.dark .controls{border-color:rgba(255,255,255,0.04)}
+  input[type=text]{flex:1;padding:12px 14px;border-radius:10px;border:1.5px solid #d0d7e6;min-width:0}
+  body.dark input[type=text]{background:#081017;color:#eaeaea;border-color:#21303a}
+  button.btn{padding:10px 12px;border-radius:10px;border:none;background:var(--primary);color:#fff;cursor:pointer;font-weight:700;box-shadow:0 8px 18px rgba(11,99,214,0.18)}
+  button.ghost{background:transparent;border:1px solid rgba(0,0,0,.08);color:var(--text);box-shadow:none;font-weight:600}
+  .sidebar{width:300px;max-width:34%;display:flex;flex-direction:column;gap:10px}
+  .card{background:rgba(0,0,0,0.03);padding:12px;border-radius:10px}
+  body.dark .card{background:rgba(255,255,255,0.02)}
+  .muted{font-size:.9rem;color:rgba(0,0,0,0.45)}
+  body.dark .muted{color:rgba(255,255,255,0.45)}
+  .emoji-pill{cursor:pointer;padding:6px;border-radius:8px;background:rgba(0,0,0,0.04);display:inline-block;margin-right:6px}
+  .small{padding:8px 10px;font-size:.95rem}
+  .fadeIn{animation:fadeIn .35s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  /* nice scrollbar */
+  #chat::-webkit-scrollbar{width:10px}
+  #chat::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c7d9ff,#95baff);border-radius:20px}
+  body.dark #chat::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#144a98,#2a78ff)}
+  /* responsive */
+  @media(max-width:920px){.sidebar{display:none}}
+</style>
+</head>
+<body>
+  <div class="app fadeIn" role="application" aria-label="Ultimate AI Chatbot">
+    <header>
+      <h1>Ultimate AI Chatbot — All Features</h1>
+      <div class="top-actions">
+        <button id="downloadBtn" class="btn small">⬇ Download</button>
+        <button id="clearBtn" class="ghost small">🗑 Clear</button>
+        <button id="darkBtn" class="ghost small">🌙</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="chat-wrap">
+        <div id="chat" aria-live="polite"></div>
+
+        <div class="controls">
+          <input id="input" type="text" placeholder="Type a message — try: 'who is Ada Lovelace' or 'search google for cats'">
+          <button id="send" class="btn">Send</button>
+          <button id="voice" class="btn small">🎤</button>
+          <button id="ttsToggle" class="ghost small">🔊 TTS</button>
+          <select id="ttsLang" class="small" title="TTS language">
+            <option value="en-US">en-US</option><option value="en-GB">en-GB</option><option value="ar-SA">ar-SA</option>
+          </select>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <strong>Settings</strong>
+          <div style="margin-top:8px" class="muted">
+            <div style="margin:8px 0"><label>Voice lang: <select id="srLang"><option value="en-US">en-US</option><option value="en-GB">en-GB</option><option value="ar-SA">ar-SA</option></select></label></div>
+            <div style="margin:8px 0"><label>Personality: <select id="personality"><option>friendly</option><option>funny</option><option>serious</option></select></label></div>
+            <div style="margin-top:6px">Quick reactions:</div>
+            <div style="margin-top:6px">
+              <span class="emoji-pill" onclick="setQuick('👍')">👍</span>
+              <span class="emoji-pill" onclick="setQuick('😀')">😀</span>
+              <span class="emoji-pill" onclick="setQuick('🔥')">🔥</span>
+              <span class="emoji-pill" onclick="setQuick('🤖')">🤖</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong>Commands</strong>
+          <div class="muted" style="margin-top:8px;line-height:1.5">
+            <div><code>my name is ...</code></div>
+            <div><code>who is ...</code> / <code>what is ...</code> (wiki)</div>
+            <div><code>search google for ...</code></div>
+            <div><code>start game</code> / guess numbers</div>
+            <div><code>switch to friendly|funny|serious</code></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong>Notes</strong>
+          <div class="muted" style="margin-top:8px">TTS voices depend on your browser. Use Chrome/Edge for best support.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/* --------- State & Persistence --------- */
+const K = {
+  chat: 'ultimate_chat_v2',
+  name: 'ultimate_chat_name',
+  mood: 'ultimate_chat_mood',
+  personality: 'ultimate_chat_personality',
+  dark: 'ultimate_chat_dark',
+  ttsOn: 'ultimate_chat_tts',
+  ttsLang: 'ultimate_chat_ttsLang',
+  srLang: 'ultimate_chat_srLang'
+};
+
+let memory = JSON.parse(localStorage.getItem(K.chat) || '[]'); // {id,sender,text,reactions,time}
+let userName = localStorage.getItem(K.name) || null;
+let mood = localStorage.getItem(K.mood) || 'neutral';
+let personality = localStorage.getItem(K.personality) || 'friendly';
+let ttsOn = localStorage.getItem(K.ttsOn) === 'true';
+let quickReaction = null;
+let gameActive = false, numberToGuess = 0;
+
+/* --------- DOM --------- */
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const voiceBtn = document.getElementById('voice');
+const darkBtn = document.getElementById('darkBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const clearBtn = document.getElementById('clearBtn');
+const ttsToggle = document.getElementById('ttsToggle');
+const ttsLang = document.getElementById('ttsLang');
+const srLang = document.getElementById('srLang');
+const personalitySelect = document.getElementById('personality');
+
+/* --------- Init UI from storage --------- */
+if (localStorage.getItem(K.dark) === 'true') document.body.classList.add('dark');
+if (localStorage.getItem(K.ttsLang)) ttsLang.value = localStorage.getItem(K.ttsLang);
+if (localStorage.getItem(K.srLang)) srLang.value = localStorage.getItem(K.srLang);
+if (localStorage.getItem(K.personality)) { personality = localStorage.getItem(K.personality); personalitySelect.value = personality; }
+if (localStorage.getItem(K.ttsOn) === 'true') { ttsOn = true; ttsToggle.classList.add('active'); }
+
+/* --------- Helpers --------- */
+function persist() {
+  localStorage.setItem(K.chat, JSON.stringify(memory));
+  localStorage.setItem(K.name, userName || '');
+  localStorage.setItem(K.mood, mood || '');
+  localStorage.setItem(K.personality, personality);
+  localStorage.setItem(K.ttsOn, ttsOn ? 'true' : 'false');
+  localStorage.setItem(K.ttsLang, ttsLang.value);
+  localStorage.setItem(K.srLang, srLang.value);
+  localStorage.setItem(K.dark, document.body.classList.contains('dark') ? 'true' : 'false');
+}
+
+function id() { return Date.now() + '-' + Math.random().toString(36).slice(2,8); }
+
+/* Render chat messages (clean, non-blocking controls) */
+function render() {
+  chat.innerHTML = '';
+  memory.forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'msg ' + (m.sender === 'user' ? 'user' : 'bot');
+    row.dataset.id = m.id;
+    // message content
+    const txt = document.createElement('div');
+    txt.style.whiteSpace = 'pre-wrap';
+    txt.textContent = m.text;
+    row.appendChild(txt);
+    // controls (non-blocking, positioned within bubble)
+    const controls = document.createElement('div');
+    controls.className = 'msg-controls';
+    // show reactions
+    const reactSpan = document.createElement('span');
+    reactSpan.style.marginRight = '6px';
+    if (m.reactions && m.reactions.length) {
+      reactSpan.textContent = m.reactions.join(' ');
+    }
+    controls.appendChild(reactSpan);
+    // quick reaction (use chosen quickReaction)
+    const rbtn = document.createElement('button');
+    rbtn.className = 'small';
+    rbtn.textContent = '😊';
+    rbtn.title = 'Add reaction';
+    rbtn.onclick = (e) => { e.stopPropagation(); addReaction(m.id, quickReaction || '👍'); };
+    controls.appendChild(rbtn);
+    // delete if user's message
+    if (m.sender === 'user') {
+      const del = document.createElement('button');
+      del.className = 'small';
+      del.textContent = '🗑';
+      del.title = 'Delete message';
+      del.onclick = (e) => { e.stopPropagation(); removeMessage(m.id); };
+      controls.appendChild(del);
+      const edit = document.createElement('button');
+      edit.className = 'small';
+      edit.textContent = '✏️';
+      edit.title = 'Edit message';
+      edit.onclick = (e) => { e.stopPropagation(); editMessage(m.id); };
+      controls.appendChild(edit);
+    }
+    row.appendChild(controls);
+    chat.appendChild(row);
+  });
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* Add / update / remove */
+function pushMessage(sender, text) {
+  const m = { id: id(), sender, text, reactions: [], time: new Date().toISOString() };
+  memory.push(m);
+  persist();
+  render();
+  if (sender === 'bot' && ttsOn) speak(text);
+}
+function editMessage(mid) {
+  const idx = memory.findIndex(x => x.id === mid);
+  if (idx === -1) return;
+  const newText = prompt('Edit message:', memory[idx].text);
+  if (newText === null) return;
+  memory[idx].text = newText;
+  persist();
+  render();
+}
+function removeMessage(mid) {
+  if (!confirm('Delete this message?')) return;
+  memory = memory.filter(m => m.id !== mid);
+  persist();
+  render();
+}
+function addReaction(mid, emoji) {
+  const m = memory.find(x=>x.id===mid);
+  if (!m) return;
+  m.reactions = m.reactions || [];
+  m.reactions.push(emoji);
+  persist();
+  render();
+}
+function setQuick(e) { quickReaction = e; pushMessage('bot','Quick reaction set to ' + e); }
+window.setQuick = setQuick;
+
+/* TTS */
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = ttsLang.value || 'en-US';
+  // try to pick a voice with same language prefix
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(x => x.lang && x.lang.startsWith(u.lang.split('-')[0]));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+/* Safe math evaluator with basic functions */
+const ALLOWED_FUNCS = ['sqrt','pow','abs','round','floor','ceil','log','exp','max','min'];
+function safeEval(expr) {
+  if (/[^0-9+\-*/().,%\s^a-zA-Z]/.test(expr)) return {ok:false};
+  let r = expr.replace(/\^/g,'**');
+  const words = r.match(/[a-zA-Z_]+/g) || [];
+  for (let w of words) if (!ALLOWED_FUNCS.includes(w)) return {ok:false};
+  r = r.replace(/\b(pow|sqrt|abs|round|floor|ceil|log|exp|max|min)\b/g, (m)=> m==='pow' ? 'Math.pow' : 'Math.'+m);
+  try {
+    // eslint-disable-next-line no-new-func
+    const val = new Function('"use strict";return ('+r+')')();
+    if (typeof val === 'number' && isFinite(val)) return {ok:true, value: val};
+  } catch(e){}
+  return {ok:false};
+}
+
+/* Wikipedia + Google fallback */
+function wikiThenGoogle(q) {
+  if (!q) { pushMessage('bot','Please specify what you want to search.'); return; }
+  pushMessage('bot', `Searching Wikipedia for "${q}"...`);
+  fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q))
+    .then(r=>r.json()).then(data=>{
+      if (data && (data.extract || data.description)) {
+        const t = data.title || q; const ex = data.extract || data.description || '';
+        pushMessage('bot', `${t}: ${ex}`);
+      } else {
+        pushMessage('bot', `No summary found. Opening Google for "${q}"...`);
+        window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+      }
+    }).catch(()=> {
+      pushMessage('bot', `Couldn't reach Wikipedia. Opening Google for "${q}"...`);
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+    });
+}
+
+/* Generate many responses programmatically (1000+ total across personalities) */
+function genVariants(base, n) {
+  const arr = [];
+  for (let i=0;i<n;i++) arr.push(base[i%base.length] + (i%17===0 ? '' : ` (${i+1})`));
+  return arr;
+}
+const friendly = genVariants(["That's interesting.","Tell me more.","Nice point.","I appreciate you sharing."], 520);
+const funny = genVariants(["Ha! Good one.","I'd laugh if I had lungs.","That's a funny thought."], 260);
+const serious = genVariants(["Let's analyze that.","That's a complex issue.","We should consider the evidence."], 220);
+const banks = { friendly, funny, serious };
+
+/* Core processor */
+function process(text) {
+  text = text.trim();
+  if (!text) return;
+
+  // greetings
+  if (/^(hi|hello|hey)\b/i.test(text)) { pushMessage('bot', `Hello there${userName? ', ' + userName : ''}! 👋`); return; }
+
+  // set name
+  if (/^my name is\s+(.+)/i.test(text)) {
+    userName = text.match(/^my name is\s+(.+)/i)[1].trim();
+    localStorage.setItem(K.name, userName);
+    pushMessage('bot', `Nice to meet you, ${userName}!`);
+    return;
+  }
+  if (/^what is my name\??$/i.test(text)) { pushMessage('bot', userName ? `Your name is ${userName}.` : "I don't know your name yet — say 'my name is ...'"); return; }
+
+  // mood
+  if (/^i feel\s+(.+)/i.test(text)) {
+    mood = text.match(/^i feel\s+(.+)/i)[1].toLowerCase();
+    localStorage.setItem(K.mood, mood);
+    pushMessage('bot', `Thanks for sharing. You feel ${mood}.`);
+    return;
+  }
+  if (/^what is my mood\??$/i.test(text)) { pushMessage('bot', `You seem ${mood} to me.`); return; }
+
+  // jokes & facts
+  if (/joke/i.test(text)) { pushMessage('bot', randomChoice(funny)); return; }
+  if (/fact/i.test(text)) { pushMessage('bot', randomChoice(["Octopuses have three hearts.","Bananas are berries.","Honey never spoils."])); return; }
+
+  // safe calc
+  if (/^[\d\s+\-*/().,%^]+$/.test(text) && !/who is|what is/i.test(text)) {
+    const out = safeEval(text);
+    if (out.ok) { pushMessage('bot','The answer is: ' + out.value); return; }
+  }
+
+  // who/what -> wiki
+  if (/^(who|what)\s+is\s+/i.test(text)) {
+    const q = text.replace(/^(who|what)\s+is\s+/i, '').trim();
+    wikiThenGoogle(q); return;
+  }
+
+  // search google
+  if (/^search google for\s+/i.test(text)) {
+    const q = text.replace(/^search google for\s+/i,'').trim();
+    if (!q) { pushMessage('bot','Please provide a search query.'); return; }
+    pushMessage('bot', `Searching Google for "${q}"...`);
+    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank'); return;
+  }
+
+  // game
+  if (/start game|play a game|play guessing game/i.test(text)) {
+    gameActive = true; numberToGuess = Math.floor(Math.random()*100)+1; pushMessage('bot', '🎯 I\'m thinking of a number between 1 and 100. Guess it!');
+    return;
+  }
+  if (gameActive) {
+    const g = parseInt(text,10);
+    if (isNaN(g)) { pushMessage('bot', 'Please enter a number for the guess.'); return; }
+    if (g === numberToGuess) { gameActive = false; pushMessage('bot','🎉 Correct! The number was ' + numberToGuess); return; }
+    pushMessage('bot', g < numberToGuess ? 'Too low — try again.' : 'Too high — try again.'); return;
+  }
+
+  // switch personality
+  if (/switch to (friendly|funny|serious)/i.test(text)) {
+    const p = text.match(/switch to (friendly|funny|serious)/i)[1].toLowerCase();
+    personality = p; localStorage.setItem(K.personality, p); personalitySelect.value = p;
+    pushMessage('bot', 'Switched to ' + p + ' mode.'); return;
+  }
+
+  // default reply from bank
+  pushMessage('bot', randomChoice(banks[personality] || banks.friendly));
+}
+
+/* small util */
+function randomChoice(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* --------- UI actions --------- */
+sendBtn.onclick = () => {
+  const txt = input.value.trim();
+  if (!txt) return;
+  memory.push({ id: id(), sender: 'user', text: txt, reactions: [], time: new Date().toISOString() });
+  persist();
+  render();
+  input.value = '';
+  setTimeout(()=> process(txt), 350);
+};
+input.addEventListener('keydown', e=> { if (e.key==='Enter') sendBtn.click(); });
+
+voiceBtn.onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { pushMessage('bot','Speech recognition not supported.'); return; }
+  const rec = new SR();
+  rec.lang = srLang.value || 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onresult = (ev) => { input.value = ev.results[0][0].transcript; sendBtn.click(); };
+  rec.onerror = (e) => pushMessage('bot','Voice error: ' + (e.error || 'unknown'));
+  rec.start();
+};
+
+darkBtn.onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem(K.dark, document.body.classList.contains('dark') ? 'true' : 'false'); };
+downloadBtn.onclick = () => {
+  const txt = memory.map(m => `${m.time} [${m.sender}] ${m.text} ${m.reactions && m.reactions.length ? ' | ' + m.reactions.join(' ') : ''}`).join('\n\n');
+  const blob = new Blob([txt], {type:'text/plain'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'chat.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+};
+clearBtn.onclick = () => { if (!confirm('Clear chat history?')) return; memory=[]; persist(); render(); pushMessage('bot','Chat cleared.'); };
+
+ttsToggle.onclick = () => { ttsOn = !ttsOn; localStorage.setItem(K.ttsOn, ttsOn ? 'true' : 'false'); ttsToggle.style.opacity = ttsOn ? '1' : '0.6'; };
+ttsLang.onchange = () => { localStorage.setItem(K.ttsLang, ttsLang.value); };
+srLang.onchange = () => { localStorage.setItem(K.srLang, srLang.value); };
+personalitySelect.onchange = () => { personality = personalitySelect.value; localStorage.setItem(K.personality, personality); };
+
+/* --------- startup --------- */
+function init() {
+  if (!memory.length) {
+    pushMessage('bot','Hi! I\'m your Ultimate AI Chatbot. Try: "who is Ada Lovelace" or "search google for space".');
+  } else {
+    render();
+  }
+  // show stored quickPreference
+  ttsToggle.style.opacity = ttsOn ? '1' : '0.6';
+  // pre-load voices
+  window.speechSynthesis.getVoices();
+}
+init();
+
+/* expose quick set */
+function setQuick(e) { quickReaction = e; pushMessage('bot','Quick reaction set to ' + e + '. Click the 😊 in a message to use it.'); }
+window.setQuick = setQuick;
+
+/* handle clicking reaction button to use quickReaction when set */
+document.addEventListener('click', e => {
+  if (e.target && e.target.classList.contains('emoji-pill')) return; // sidebar ones
+  // if user clicks message controls, handled above
+});
+
+/* Add reaction when message's reaction button used with quickReaction default */
+function addReaction(mid, emoji) { const m = memory.find(x=>x.id===mid); if (!m) return; m.reactions = m.reactions || []; m.reactions.push(emoji); persist(); render(); }
+
+/* Expose helper for external console use */
+window.pushMessage = pushMessage;
+window.addReaction = addReaction;
+window.removeMessage = removeMessage;
+window.editMessage = editMessage;
+</script>
+</body>
+</html>
